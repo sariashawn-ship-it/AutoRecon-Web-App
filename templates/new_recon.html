@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}New Recon - AutoRecon-Web{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <h1 style="font-family: var(--font-mono);">{{ t('initiate_recon') }}</h1>
+    <div class="card">
+        <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.9rem;">
+            {{ t('target_desc') }}
+        </p>
+        <form method="POST">
+            <div class="form-group">
+                <label>{{ t('target_domain') }}</label>
+                <input type="text" name="target_domain" placeholder="example.com" required>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn">{{ t('deploy_engine') }}</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-blue" style="border: 1px solid #444; color: #999;">{{ t('abort') }}</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card" style="border-style: dashed;">
+        <h4 style="margin-top: 0; color: var(--accent-blue);">{{ t('pre_flight') }}</h4>
+        <ul style="font-size: 0.8rem; color: var(--text-secondary); font-family: var(--font-mono);">
+            <li>Subfinder: Enumeration ready</li>
+            <li>Amass: Passive intelligence active</li>
+            <li>HTTPX: Alive host detection ready</li>
+            <li>Waybackurls: Historical data fetching enabled</li>
+            <li>Nmap: Port scanning services ready</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

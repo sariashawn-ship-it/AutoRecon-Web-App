@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login - AutoRecon-Web{% endblock %}
+{% block content %}
+<div style="max-width: 400px; margin: 5rem auto;" class="card">
+    <h2 style="font-family: var(--font-mono); color: var(--accent-color); text-align: center;">{{ t('login') }}</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>{{ t('username') }}</label>
+            <input type="text" name="username" required placeholder="{{ t('username') }}">
+        </div>
+        <div class="form-group">
+            <label>{{ t('password') }}</label>
+            <input type="password" name="password" required placeholder="{{ t('password') }}">
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">{{ t('login_btn') }}</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-secondary);">
+        {{ t('new_op') }} <a href="{{ url_for('auth.register') }}" style="color: var(--accent-blue);">{{ t('reg_here') }}</a>
+    </p>
+</div>
+{% endblock %}

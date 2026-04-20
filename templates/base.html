@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ 'rtl' if current_lang == 'ku' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoRecon-Web{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        {% if user %}
+        <aside>
+            <div class="sidebar-header">
+                <div class="logo-box">
+                    <svg style="width: 18px; height: 18px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04m17.236 0a11.955 11.955 0 00-11.736-4.42m0 0A11.955 11.955 0 014.382 7.04m17.236 0a11.955 11.955 0 01-1.764 12.016m-13.708 0A11.955 11.955 0 014.382 7.04m15.854 12.016A11.955 11.955 0 0112 21.056a11.955 11.955 0 01-8.236-3.32m16.472 0A11.955 11.955 0 0012 15.192a11.955 11.955 0 00-8.236 2.544"></path></svg>
+                </div>
+                <a href="/" class="nav-brand">{{ t('brand') }}</a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">{{ t('main_ops') }}</div>
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.path == '/dashboard' }}">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    {{ t('dashboard') }}
+                </a>
+                <a href="{{ url_for('new_recon') }}" class="{{ 'active' if request.path == '/new_recon' }}">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    {{ t('new_scan') }}
+                </a>
+                <a href="{{ url_for('case_study') }}" class="{{ 'active' if request.path == '/case_study' }}">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    {{ t('case_study') }}
+                </a>
+                <div class="nav-section-title" style="margin-top: 1rem;">{{ t('lang') }}</div>
+                <div style="display: flex; gap: 0.5rem; padding: 0 0.75rem;">
+                    <a href="{{ url_for('set_lang', lang='en') }}" style="padding: 0.25rem 0.5rem; background: {{ 'rgba(6, 182, 212, 0.2)' if current_lang == 'en' else 'transparent' }}; border-radius: 4px; font-size: 0.6rem;">EN</a>
+                    <a href="{{ url_for('set_lang', lang='ku') }}" style="padding: 0.25rem 0.5rem; background: {{ 'rgba(6, 182, 212, 0.2)' if current_lang == 'ku' else 'transparent' }}; border-radius: 4px; font-size: 0.6rem;">KU</a>
+                </div>
+
+                <div class="nav-section-title" style="margin-top: 1rem;">{{ t('system') }}</div>
+                <a href="{{ url_for('auth.logout') }}">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    {{ t('logout') }}
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar"></div>
+                    <div style="overflow: hidden;">
+                        <p style="margin: 0; font-size: 0.8rem; font-weight: 600; color: #fff; white-space: nowrap; text-overflow: ellipsis;">{{ user.username }}</p>
+                        <p style="margin: 0; font-size: 0.65rem; color: var(--text-secondary);">A+ Cyber Security Proj</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main>
+            {% if user %}
+            <header>
+                <h2>{% block header_title %}{{ t('brand') }}{% endblock %}</h2>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--success-color); box-shadow: 0 0 8px var(--success-color);"></div>
+                        <span style="font-size: 0.7rem; font-weight: 600; color: var(--success-color); text-transform: uppercase;">{{ t('ready') }}</span>
+                    </div>
+                </div>
+            </header>
+            {% else %}
+            <!-- Header for non-auth with language switcher -->
+            <header style="justify-content: flex-end;">
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{{ url_for('set_lang', lang='en') }}" style="color: {{ '#fff' if current_lang == 'en' else 'var(--text-secondary)' }}; font-size: 0.7rem;">EN</a>
+                    <a href="{{ url_for('set_lang', lang='ku') }}" style="color: {{ '#fff' if current_lang == 'ku' else 'var(--text-secondary)' }}; font-size: 0.7rem;">KU</a>
+                </div>
+            </header>
+            {% endif %}
+
+            <div class="flash-messages">
+                {% for category, message in get_flashed_messages() %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="{{ 'container' if user else '' }}" style="{{ 'display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px);' if not user else '' }}">
+                {% block content %}{% endblock %}
+            </div>
+
+            {% if user %}
+            <footer style="padding: 2rem; color: var(--text-secondary); font-size: 0.7rem; border-top: 1px solid var(--border-color); margin-top: auto;">
+                <p>&copy; 2024 AutoRecon-Web | University Final Year Project | Cyber Security & Ethical Hacking</p>
+            </footer>
+            {% endif %}
+        </main>
+    </div>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash').forEach(f => f.style.display = 'none');
+        }, 5000);
+    </script>
+</body>
+</html>

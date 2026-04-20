@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AutoRecon-Web{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="font-family: var(--font-mono);">{{ t('ops_dashboard') }}</h1>
+    <a href="{{ url_for('new_recon') }}" class="btn">{{ t('initiate_scan') }}</a>
+</div>
+
+<div class="card">
+    <h3>{{ t('prev_missions') }}</h3>
+    {% if not jobs %}
+        <p style="color: var(--text-secondary);">{{ t('no_scans') }}</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ t('job_id') }}</th>
+                    <th>{{ t('target') }}</th>
+                    <th>{{ t('status') }}</th>
+                    <th>{{ t('progress') }}</th>
+                    <th>{{ t('metrics') }}</th>
+                    <th>{{ t('created_at') }}</th>
+                    <th>{{ t('action') }}</th>
+                </tr>
+            </thead>
+            <tbody id="jobs-table-body">
+                {% for job in jobs %}
+                <tr id="job-row-{{ job.id }}">
+                    <td>#{{ job.id }}</td>
+                    <td><span style="color: var(--accent-blue);">{{ job.target_domain }}</span></td>
+                    <td>
+                        <span class="badge badge-{{ job.status }}" id="status-{{ job.id }}">{{ job.status }}</span>
+                    </td>
+                    <td>
+                        <div style="width: 100px; background: #222; height: 10px; border-radius: 5px; overflow: hidden;">
+                            <div id="progress-bar-{{ job.id }}" style="width: {{ job.progress }}%; background: var(--accent-color); height: 100%; transition: width 0.5s;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="color: #666;">
+                            <span id="sub-count-{{ job.id }}">{{ job.subdomains_count }}</span> / 
+                            <span id="url-count-{{ job.id }}">{{ job.urls_count }}</span> / 
+                            <span id="port-count-{{ job.id }}">{{ job.open_ports_count }}</span>
+                        </span>
+                    </td>
+                    <td style="font-size: 0.8rem; color: #777;">{{ job.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if job.status == 'completed' %}
+                            <a href="{{ url_for('view_job', job_id=job.id) }}" class="btn btn-blue" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">{{ t('view_report') }}</a>
+                        {% else %}
+                            <button disabled class="btn" style="padding: 0.3rem 0.6rem; font-size: 0.7rem; opacity: 0.5;">{{ t('analyzing') }}</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+
+<script>
+    function updateJobStatuses() {
+        const jobs = document.querySelectorAll('[id^="status-"]');
+        jobs.forEach(badge => {
+            const jobId = badge.id.split('-')[1];
+            if (badge.textContent === 'completed' || badge.textContent === 'failed') return;
+
+            fetch(`/api/job/${jobId}/status`)
+                .then(r => r.json())
+                .then(data => {
+                    const statusBadge = document.getElementById(`status-${jobId}`);
+                    statusBadge.textContent = data.status;
+                    statusBadge.className = `badge badge-${data.status}`;
+                    
+                    document.getElementById(`progress-bar-${jobId}`).style.width = data.progress + '%';
+                    document.getElementById(`sub-count-${jobId}`).textContent = data.subdomains_count;
+                    document.getElementById(`url-count-${jobId}`).textContent = data.urls_count;
+                    document.getElementById(`port-count-${jobId}`).textContent = data.open_ports_count;
+
+                    if (data.status === 'completed') {
+                        location.reload(); // Refresh to show results link
+                    }
+                });
+        });
+    }
+
+    setInterval(updateJobStatuses, 5000);
+</script>
+{% endblock %}

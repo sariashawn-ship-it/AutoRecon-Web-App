@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Results: {{ job.target_domain }} - AutoRecon-Web{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+    <div>
+        <h1 style="font-family: var(--font-mono); margin-bottom: 0.5rem;">{{ t('recon_report') }}: {{ job.target_domain }}</h1>
+        <p style="color: var(--text-secondary); font-size: 0.8rem;">{{ t('mission_id') }}: #{{ job.id }} | {{ t('completed') }}: {{ job.completed_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <a href="/api/job/{{ job.id }}/download/json" class="btn" style="font-size: 0.7rem;">{{ t('export_json') }}</a>
+        <a href="/api/job/{{ job.id }}/download/html" class="btn btn-blue" style="font-size: 0.7rem;">{{ t('export_html') }}</a>
+    </div>
+</div>
+
+<div class="grid-stats">
+    <div class="stat-card">
+        <div class="stat-label">{{ t('subdomains') }}</div>
+        <div class="stat-value" style="color: var(--accent-color);">{{ job.subdomains_count }}</div>
+    </div>
+    <div class="stat-card" style="border-left-color: var(--accent-blue);">
+        <div class="stat-label">{{ t('urls') }}</div>
+        <div class="stat-value" style="color: var(--accent-blue);">{{ job.urls_count }}</div>
+    </div>
+    <div class="stat-card" style="border-left-color: #fbd01e;">
+        <div class="stat-label">{{ t('open_ports') }}</div>
+        <div class="stat-value" style="color: #fbd01e;">{{ job.open_ports_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>{{ t('data_viz') }}</h3>
+    <div style="height: 300px;">
+        <canvas id="reconChart"></canvas>
+    </div>
+</div>
+
+<div class="card" style="background: rgba(15, 23, 42, 0.4);">
+    <h3 style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.1em; margin-bottom: 1.5rem;">{{ t('attack_flow') }}</h3>
+    <div class="diagram-container">
+        <div class="flow-step"><span class="step-number">1</span> Target Setup</div>
+        <div class="flow-step"><span class="step-number">2</span> Subdomain Discovery</div>
+        <div class="flow-step"><span class="step-number">3</span> Host Vetting</div>
+        <div class="flow-step"><span class="step-number">4</span> Endpoint Crawling</div>
+        <div class="flow-step"><span class="step-number">5</span> Port Scanning</div>
+        <div class="flow-step" style="border-color: var(--success-color); color: var(--success-color);"><span class="step-number" style="background: var(--success-color);">6</span> {{ t('completed') }}</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <div class="card" style="background: var(--card-bg); overflow: hidden; padding: 0;">
+        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); background: rgba(51, 65, 85, 0.3);">
+            <h3 style="margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">{{ t('id_subdomains') }}</h3>
+        </div>
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table style="margin-top: 0;">
+                {% for res in results if res.data_type == 'subdomain' %}
+                <tr>
+                    <td style="font-family: var(--font-mono); color: var(--accent-color);">{{ res.data_value }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+    
+    <div class="card" style="background: var(--card-bg); overflow: hidden; padding: 0;">
+        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); background: rgba(51, 65, 85, 0.3);">
+            <h3 style="margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">{{ t('open_ports_svc') }}</h3>
+        </div>
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table style="margin-top: 0;">
+                <thead style="display: none;"><tr><th>Port Info</th></tr></thead>
+                {% for res in results if res.data_type == 'port' %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="color: var(--accent-blue); font-weight: 700; font-family: var(--font-mono);">{{ res.data_value.split('/')[0] if '/' in res.data_value else res.data_value }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ res.data_value }}</div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('reconChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Subdomains', 'URLs', 'Open Ports'],
+            datasets: [{
+                label: 'Result Counts',
+                data: [{{ job.subdomains_count }}, {{ job.urls_count }}, {{ job.open_ports_count }}],
+                backgroundColor: [
+                    'rgba(6, 182, 212, 0.4)',
+                    'rgba(14, 165, 233, 0.4)',
+                    'rgba(248, 113, 113, 0.4)'
+                ],
+                borderColor: [
+                    '#06b6d4',
+                    '#0ea5e9',
+                    '#f87171'
+                ],
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                    ticks: { color: '#94a3b8', font: { size: 10 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', font: { size: 10 } }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

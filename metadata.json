@@ -1,0 +1,6 @@
+{
+  "name": "AutoRecon-Web",
+  "description": "Multi-User Web-Based Automated Reconnaissance Platform for Bug Bounty and Penetration Testing",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

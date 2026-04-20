@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Case Study - AutoRecon-Web{% endblock %}
+{% block content %}
+<h1 style="font-family: var(--font-mono);">{{ t('pract_case') }}</h1>
+
+<div class="card">
+    <h2 style="color: var(--accent-color);">Target: testphp.vulnweb.com</h2>
+    <p style="color: var(--text-secondary);">This case study demonstrates the effectiveness of AutoRecon-Web on a globally recognized vulnerable target.</p>
+</div>
+
+<div class="card">
+    <h3>{{ t('recon_strategy') }}</h3>
+    <p>We executed a full automated scan with the following steps:</p>
+    <ol>
+        <li><strong>Subdomain Enumeration:</strong> Using Subfinder and Amass to find all hidden subdomains.</li>
+        <li><strong>URL Scraping:</strong> Using Wayback Machine and GAU to find forgotten scripts and endpoints.</li>
+        <li><strong>Service Discovery:</strong> Nmap scanning for open ports like 80 (HTTP), 443 (HTTPS), and 3306 (MySQL).</li>
+    </ol>
+</div>
+
+<div class="card">
+    <h3>{{ t('vuln_vectors') }}</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Vector</th>
+                <th>Recon Findings</th>
+                <th>Potential Impact</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Endpoint Crawling</td>
+                <td>/admin/config.php, /showimage.php?file=</td>
+                <td>Potential SQL Injection & IDOR</td>
+            </tr>
+            <tr>
+                <td>Port Scanning</td>
+                <td>Port 80 Open, Port 3306 Exposed</td>
+                <td>Database brute force vulnerability</td>
+            </tr>
+            <tr>
+                <td>Subdomains</td>
+                <td>dev.testphp.vulnweb.com</td>
+                <td>Sensitive dev environment exposed</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>{{ t('feat_comp') }}</h3>
+    <table style="border: 1px solid var(--border-color);">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>AutoRecon-Web</th>
+                <th>{{ t('manual_cli') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ t('time_avg') }}</td>
+                <td style="color: var(--accent-color);">~5 Minutes</td>
+                <td>~35 Minutes</td>
+            </tr>
+            <tr>
+                <td>{{ t('tech_skill') }}</td>
+                <td>Minimal</td>
+                <td>High (Command knowledge)</td>
+            </tr>
+            <tr>
+                <td>{{ t('hist_storage') }}</td>
+                <td>✅ Database Storage</td>
+                <td>❌ Dispersed Text Files</td>
+            </tr>
+            <tr>
+                <td>{{ t('viz') }}</td>
+                <td>✅ {{ t('viz') }}</td>
+                <td>❌ Raw Output</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('new_recon') }}" class="btn">{{ t('ops_dashboard') }}</a>
+</div>{% endblock %}
